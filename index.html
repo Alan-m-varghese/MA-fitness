@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FORMA — Movement Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream:   #F0EAD9;
+      --cream2:  #E8E0CC;
+      --ink:     #0E0D0B;
+      --terra:   #C93B1A;
+      --terra2:  #A52E12;
+      --sand:    #C8B99A;
+      --muted:   #7A6E5F;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content:'';
+      position: fixed; inset:0;
+      pointer-events:none;
+      z-index:9999;
+      opacity:0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 28px 56px;
+      transition: background 0.5s, padding 0.3s;
+      mix-blend-mode: normal;
+    }
+    nav.pinned {
+      background: rgba(240,234,217,0.92);
+      backdrop-filter: blur(12px);
+      padding: 18px 56px;
+      border-bottom: 1px solid var(--sand);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .logo em { color: var(--terra); font-style: italic; }
+    .nav-mid {
+      display: flex; gap:36px;
+    }
+    .nav-mid a {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-mid a:hover { color: var(--terra); }
+    .nav-right {
+      display: flex; align-items:center; gap:16px;
+    }
+    .nav-pill {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .nav-pill:hover { background: var(--terra); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      background: var(--ink);
+      padding: 160px 56px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left-texture {
+      position: absolute; inset:0;
+      background: 
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(201,59,26,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 80% 20%, rgba(201,59,26,0.06) 0%, transparent 50%);
+    }
+    .hero-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 32px;
+      opacity:0; animation: riseUp 0.7s 0.3s forwards;
+      display: flex; align-items: center; gap:12px;
+    }
+    .hero-eyebrow::before {
+      content:'';
+      display: inline-block;
+      width: 32px; height:1px;
+      background: var(--terra);
+    }
+    .hero-h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(64px, 8vw, 108px);
+      font-weight: 900;
+      line-height: 0.92;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      opacity:0; animation: riseUp 0.9s 0.5s forwards;
+    }
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--terra);
+    }
+    .hero-h1 .stroke {
+      -webkit-text-stroke: 1px rgba(240,234,217,0.25);
+      color: transparent;
+    }
+    .hero-sub {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--sand);
+      max-width: 340px;
+      margin-top: 36px;
+      opacity:0; animation: riseUp 0.9s 0.7s forwards;
+    }
+    .hero-cta-group {
+      display: flex; gap:12px; margin-top:48px;
+      opacity:0; animation: riseUp 0.9s 0.9s forwards;
+    }
+    .btn-terra {
+      background: var(--terra);
+      color: var(--cream);
+      border: none;
+      padding: 14px 32px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-terra:hover { background: var(--terra2); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(240,234,217,0.25);
+      padding: 14px 32px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--terra); color: var(--terra); }
+
+    /* Hero right panel */
+    .hero-right {
+      background: var(--cream2);
+      position: relative;
+      overflow: hidden;
+      display: flex; flex-direction:column; justify-content:center;
+      padding: 160px 48px 80px 56px;
+    }
+    .hero-big-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 240px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(14,13,11,0.08);
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: 1;
+      pointer-events: none;
+      letter-spacing: -0.05em;
+    }
+    .hero-metrics {
+      display: flex; flex-direction:column; gap:32px;
+      position: relative; z-index:1;
+    }
+    .metric {
+      border-left: 2px solid var(--sand);
+      padding-left: 20px;
+      opacity:0; animation: riseUp 0.8s forwards;
+    }
+    .metric:nth-child(1) { animation-delay: 0.6s; }
+    .metric:nth-child(2) { animation-delay: 0.8s; }
+    .metric:nth-child(3) { animation-delay: 1.0s; }
+    .metric-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .metric-val sup { font-size: 22px; color: var(--terra); vertical-align: super; }
+    .metric-key {
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .hero-scroll-hint {
+      position: absolute; bottom:36px; left:56px;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items:center; gap:10px;
+      opacity:0; animation: riseUp 1s 1.3s forwards;
+    }
+    .hero-scroll-hint::after {
+      content:'';
+      width:40px; height:1px;
+      background: var(--muted);
+      display: inline-block;
+    }
+
+    @keyframes riseUp {
+      from { opacity:0; transform: translateY(28px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee-wrap {
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      overflow: hidden;
+      background: var(--terra);
+      padding: 18px 0;
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      font-style: italic;
+      color: var(--cream);
+      padding: 0 32px;
+      display: inline-flex; align-items:center; gap:28px;
+    }
+    .marquee-dot {
+      width:5px; height:5px;
+      background: rgba(240,234,217,0.5);
+      border-radius:50%;
+      flex-shrink:0;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── PHILOSOPHY ─── */
+    .philosophy {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap:0;
+      border-bottom: 1px solid var(--sand);
+    }
+    .philosophy-num {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      padding: 80px 32px;
+      border-right: 1px solid var(--sand);
+      text-transform: uppercase;
+    }
+    .philosophy-inner {
+      padding: 100px 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap:80px;
+      align-items: center;
+    }
+    .philosophy-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .philosophy-quote em { color: var(--terra); font-style:italic; }
+    .philosophy-right {}
+    .philosophy-label {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 16px;
+    }
+    .philosophy-text {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    .philosophy-tags {
+      display: flex; flex-wrap:wrap; gap:8px;
+    }
+    .ptag {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: 1px solid var(--sand);
+      padding: 6px 14px;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .ptag:hover { border-color: var(--terra); color: var(--terra); }
+
+    /* ─── PROGRAMS ─── */
+    .programs {
+      padding: 120px 56px;
+    }
+    .programs-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: flex-end;
+      margin-bottom: 72px;
+      border-bottom: 1px solid var(--sand);
+      padding-bottom: 40px;
+      gap: 40px;
+    }
+    .sec-label {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 16px;
+    }
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+    .sec-title em { font-style: italic; color: var(--terra); }
+    .programs-meta {
+      text-align: right;
+    }
+    .programs-meta p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 280px;
+    }
+    /* Program list — editorial rows */
+    .program-list {}
+    .program-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto auto;
+      align-items: center;
+      gap:32px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--sand);
+      transition: all 0.3s;
+      cursor: default;
+      position: relative;
+    }
+    .program-row::before {
+      content:'';
+      position:absolute; left:0; top:50%;
+      transform: translateY(-50%) scaleX(0);
+      width:4px; height:50%;
+      background: var(--terra);
+      transform-origin: center;
+      transition: transform 0.3s;
+    }
+    .program-row:hover::before { transform: translateY(-50%) scaleX(1); }
+    .program-row:hover { padding-left: 16px; }
+    .p-num {
+      font-size: 11px;
+      color: var(--sand);
+      letter-spacing: 0.1em;
+    }
+    .p-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .program-row:hover .p-name { color: var(--terra); }
+    .p-tags {
+      display: flex; gap:6px;
+    }
+    .p-tag {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--cream2);
+      padding: 4px 10px;
+      color: var(--muted);
+      border: 1px solid var(--sand);
+    }
+    .program-row:hover .p-tag { background: rgba(201,59,26,0.06); border-color: rgba(201,59,26,0.2); color: var(--terra); }
+    .p-arrow {
+      font-size: 18px;
+      color: var(--sand);
+      transition: all 0.3s;
+    }
+    .program-row:hover .p-arrow { color: var(--terra); transform: translateX(4px); }
+
+    /* ─── TRAINERS ─── */
+    .trainers {
+      background: var(--ink);
+      padding: 120px 56px;
+    }
+    .trainers .sec-title { color: var(--cream); }
+    .trainers .sec-label { color: var(--terra); }
+    .trainers-head {
+      display: flex; justify-content:space-between; align-items:flex-end;
+      margin-bottom: 72px;
+    }
+    .trainers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+    }
+    .t-card {
+      background: var(--ink);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    }
+    .t-card:hover { transform: scale(1.015); z-index:2; }
+    .t-photo {
+      height: 340px;
+      background: #1a1a18;
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items:center; justify-content:center;
+    }
+    .t-photo-icon {
+      font-size: 72px;
+      opacity:0.08;
+      filter: grayscale(1);
+    }
+    .t-photo-stripe {
+      position: absolute;
+      left:0; bottom:0;
+      width:4px; height:100%;
+      background: var(--terra);
+    }
+    .t-photo-overlay {
+      position:absolute; inset:0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(14,13,11,0.9) 100%);
+    }
+    .t-photo-tag {
+      position:absolute; top:20px; right:20px;
+      font-size: 8px;
+      letter-spacing:0.2em;
+      text-transform: uppercase;
+      background: var(--terra);
+      color: var(--cream);
+      padding: 5px 12px;
+    }
+    .t-info { padding: 28px 32px; }
+    .t-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+    .t-role {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 16px;
+    }
+    .t-stat {
+      display: flex; gap:24px;
+    }
+    .t-stat-item {}
+    .t-stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--terra);
+    }
+    .t-stat-key {
+      font-size: 8px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── EXPERIENCE ─── */
+    .experience {
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 600px;
+    }
+    .exp-left {
+      background: var(--terra);
+      padding: 100px 70px;
+      display: flex; flex-direction:column; justify-content:center;
+    }
+    .exp-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 6vw, 76px);
+      font-weight: 900;
+      line-height: 0.95;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      margin-bottom: 32px;
+    }
+    .exp-title em { font-style:italic; color: rgba(240,234,217,0.55); }
+    .exp-desc {
+      font-size: 13px;
+      line-height: 1.9;
+      color: rgba(240,234,217,0.75);
+      max-width: 360px;
+      margin-bottom: 48px;
+    }
+    .exp-pills {
+      display: flex; flex-wrap:wrap; gap:8px;
+    }
+    .exp-pill {
+      background: rgba(240,234,217,0.12);
+      border: 1px solid rgba(240,234,217,0.25);
+      color: var(--cream);
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+    }
+    .exp-right {
+      background: var(--cream2);
+      padding: 80px 70px;
+      display: flex; flex-direction:column; justify-content:center;
+      gap:40px;
+    }
+    .exp-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: flex-start;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--sand);
+    }
+    .exp-item:last-child { border-bottom: none; padding-bottom:0; }
+    .exp-icon {
+      width: 44px; height: 44px;
+      border: 1px solid var(--sand);
+      display: flex; align-items:center; justify-content:center;
+      font-size: 18px;
+      flex-shrink:0;
+    }
+    .exp-item-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .exp-item-text {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* ─── PRICING ─── */
+    .pricing {
+      padding: 120px 56px;
+      background: var(--cream);
+    }
+    .pricing-head {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--sand);
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .p-card {
+      background: var(--cream);
+      padding: 56px 40px;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .p-card.featured {
+      background: var(--ink);
+    }
+    .p-card:not(.featured):hover { background: var(--cream2); }
+    .p-plan-name {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .p-card.featured .p-plan-name { color: var(--sand); }
+    .p-price-wrap {
+      margin-bottom: 32px;
+    }
+    .p-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .p-card.featured .p-price { color: var(--cream); }
+    .p-price sup {
+      font-size: 24px;
+      vertical-align: super;
+      font-weight: 400;
+      color: var(--terra);
+    }
+    .p-period {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+    .p-card.featured .p-period { color: var(--sand); }
+    .p-divider { height:1px; background: var(--sand); margin-bottom:28px; }
+    .p-card.featured .p-divider { background: rgba(255,255,255,0.08); }
+    .p-features {
+      list-style:none;
+      margin-bottom: 40px;
+    }
+    .p-features li {
+      font-size: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(200,185,154,0.3);
+      color: var(--muted);
+      display: flex; gap:10px; align-items:flex-start;
+      line-height: 1.5;
+    }
+    .p-card.featured .p-features li { color: var(--sand); border-bottom-color: rgba(255,255,255,0.06); }
+    .p-features li::before { content:'—'; color: var(--terra); flex-shrink:0; }
+    .p-btn {
+      width:100%;
+      padding: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 1px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+    }
+    .p-btn:hover { background: var(--ink); color: var(--cream); }
+    .p-card.featured .p-btn {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: var(--cream);
+    }
+    .p-card.featured .p-btn:hover { background: var(--terra2); }
+    .p-badge {
+      position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+      background: var(--terra);
+      color: var(--cream);
+      font-size: 8px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      white-space: nowrap;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials {
+      background: var(--cream2);
+      padding: 120px 56px;
+      border-top: 1px solid var(--sand);
+    }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px;
+      margin-top: 72px;
+    }
+    .testi-card {
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      padding: 44px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .testi-card:hover { border-color: var(--terra); }
+    .testi-card:first-child {
+      grid-row: span 2;
+      background: var(--ink);
+      border-color: transparent;
+    }
+    .testi-mark {
+      font-family: 'Playfair Display', serif;
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 0.8;
+      color: var(--terra);
+      opacity:0.3;
+      margin-bottom:8px;
+    }
+    .testi-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-style: italic;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+    .testi-card:first-child .testi-text {
+      color: var(--sand);
+      font-size: 22px;
+    }
+    .testi-author {
+      display: flex; align-items:center; gap:14px;
+    }
+    .testi-avatar {
+      width:44px; height:44px;
+      background: var(--sand);
+      display: flex; align-items:center; justify-content:center;
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink:0;
+    }
+    .testi-card:first-child .testi-avatar { background: var(--terra); color: var(--cream); }
+    .testi-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .testi-card:first-child .testi-name { color: var(--cream); }
+    .testi-detail { font-size: 10px; color: var(--muted); letter-spacing:0.08em; }
+    .testi-stars { color: var(--terra); font-size: 11px; letter-spacing:3px; margin-bottom: 20px; }
+
+    /* ─── CTA ─── */
+    .cta {
+      background: var(--ink);
+      padding: 120px 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta::before {
+      content: 'JOIN';
+      position:absolute;
+      font-family: 'Playfair Display', serif;
+      font-size: 300px;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(240,234,217,0.03);
+      right: -40px; bottom: -60px;
+      line-height:1;
+      pointer-events:none;
+      letter-spacing:-0.05em;
+    }
+    .cta-left {}
+    .cta-eyebrow {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 24px;
+    }
+    .cta-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 6vw, 80px);
+      font-weight: 900;
+      line-height: 0.95;
+      color: var(--cream);
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .cta-title em { font-style:italic; color: var(--terra); }
+    .cta-sub {
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--sand);
+    }
+    .cta-form {
+      display: flex; flex-direction:column; gap:12px;
+      position: relative; z-index:1;
+    }
+    .cta-form input, .cta-form select {
+      background: rgba(240,234,217,0.05);
+      border: 1px solid rgba(240,234,217,0.1);
+      padding: 15px 18px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--cream);
+      outline: none;
+      transition: border-color 0.2s;
+      letter-spacing:0.05em;
+    }
+    .cta-form input::placeholder { color: rgba(240,234,217,0.25); }
+    .cta-form input:focus, .cta-form select:focus { border-color: var(--terra); }
+    .cta-form select option { background: #1a1a18; color: white; }
+    .cta-submit {
+      background: var(--terra);
+      border: none;
+      color: var(--cream);
+      padding: 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: all 0.25s;
+    }
+    .cta-submit:hover { background: var(--terra2); transform: translateY(-2px); }
+    .cta-note {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #0A0908;
+      padding: 80px 56px 40px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--cream);
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .footer-brand em { font-style:italic; color: var(--terra); }
+    .footer-brand-text {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 240px;
+    }
+    .footer-col-head {
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 20px;
+    }
+    .footer-links { list-style:none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--terra); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding-top: 28px;
+      display: flex; justify-content:space-between; align-items:center;
+    }
+    .footer-copy {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .footer-socials { display: flex; gap:8px; }
+    .f-social {
+      width:34px; height:34px;
+      border: 1px solid rgba(255,255,255,0.07);
+      display:flex; align-items:center; justify-content:center;
+      color: var(--muted);
+      text-decoration:none;
+      font-size:11px;
+      transition: all 0.2s;
+    }
+    .f-social:hover { border-color: var(--terra); color: var(--terra); }
+
+    /* ─── REVEAL ─── */
+    .reveal {
+      opacity:0;
+      transform: translateY(36px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.in { opacity:1; transform:translateY(0); }
+    .reveal-d1 { transition-delay:0.1s; }
+    .reveal-d2 { transition-delay:0.2s; }
+    .reveal-d3 { transition-delay:0.3s; }
+    .reveal-d4 { transition-delay:0.4s; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width:1024px) {
+      .hero { grid-template-columns:1fr; }
+      .hero-right { padding-top:60px; }
+      .hero-big-num { display:none; }
+      .philosophy-inner { grid-template-columns:1fr; gap:48px; }
+      .trainers-grid { grid-template-columns:1fr 1fr; }
+      .experience { grid-template-columns:1fr; }
+      .pricing-grid { grid-template-columns:1fr; }
+      .testi-grid { grid-template-columns:1fr; }
+      .testi-card:first-child { grid-row: auto; }
+      .cta { grid-template-columns:1fr; gap:60px; padding: 80px 40px; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:640px) {
+      nav { padding:18px 20px; }
+      nav.pinned { padding:14px 20px; }
+      .hero-left, .hero-right { padding: 120px 24px 60px; }
+      .programs, .trainers, .pricing, .testimonials { padding:80px 24px; }
+      .cta { padding:80px 24px; }
+      footer { padding:60px 24px 32px; }
+      .philosophy-inner { padding:60px 24px; }
+      .programs-head { grid-template-columns:1fr; }
+      .trainers-grid { grid-template-columns:1fr; }
+      .footer-grid { grid-template-columns:1fr; }
+      .nav-mid { display:none; }
+      .program-row { grid-template-columns: auto 1fr auto; }
+      .p-tags { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="logo">FOR<em>MA</em></a>
+    <div class="nav-mid">
+      <a href="#programs">Programs</a>
+      <a href="#trainers">Coaches</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#cta">Contact</a>
+    </div>
+    <div class="nav-right">
+      <button class="nav-pill">Begin Today</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-left-texture"></div>
+      <div class="hero-eyebrow" style="color:var(--terra)">Est. 2019 — Boutique Studio</div>
+      <h1 class="hero-h1">
+        THE<br>
+        BODY<br>
+        <em>IN</em><br>
+        <span class="stroke">MOTION</span>
+      </h1>
+      <p class="hero-sub">A different kind of fitness studio. Rooted in movement science, guided by master coaches, designed for people who take their craft seriously.</p>
+      <div class="hero-cta-group">
+        <a href="#cta" class="btn-terra">Start Free Week</a>
+        <a href="#programs" class="btn-ghost">Explore Classes</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-big-num">01</div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <div class="metric-val">3,200<sup>+</sup></div>
+          <div class="metric-key">Active Members</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">28<sup>★</sup></div>
+          <div class="metric-key">Expert Coaches</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val">97<sup>%</sup></div>
+          <div class="metric-key">Retention Rate</div>
+        </div>
+      </div>
+      <div class="hero-scroll-hint">Scroll to explore</div>
+    </div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Strength Training <span class="marquee-dot"></span></span>
+      <span class="marquee-item">HIIT Conditioning <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Yoga & Flow <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Boxing & Combat <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Nutrition Coaching <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Pilates & Core <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Athletic Performance <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Recovery & Mobility <span class="marquee-dot"></span></span>
+      <!-- dupe -->
+      <span class="marquee-item">Strength Training <span class="marquee-dot"></span></span>
+      <span class="marquee-item">HIIT Conditioning <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Yoga & Flow <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Boxing & Combat <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Nutrition Coaching <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Pilates & Core <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Athletic Performance <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Recovery & Mobility <span class="marquee-dot"></span></span>
+    </div>
+  </div>
+
+  <!-- PHILOSOPHY -->
+  <div class="philosophy">
+    <div class="philosophy-num">01 — Our Philosophy</div>
+    <div class="philosophy-inner">
+      <div class="philosophy-quote reveal">
+        Movement is a <em>language</em>. We teach you to speak it fluently.
+      </div>
+      <div class="philosophy-right reveal reveal-d1">
+        <div class="philosophy-label">What Sets Us Apart</div>
+        <p class="philosophy-text">FORMA was built on a simple belief: that fitness shouldn't feel like punishment. Every class, every coach, every programme is designed around the science of sustainable progress — not quick fixes.</p>
+        <p class="philosophy-text">We combine the rigour of elite sports science with the warmth of a close-knit community, in a space that feels as good as it performs.</p>
+        <div class="philosophy-tags">
+          <span class="ptag">Science-backed</span>
+          <span class="ptag">Community-first</span>
+          <span class="ptag">Zero Ego</span>
+          <span class="ptag">Expert coaching</span>
+          <span class="ptag">Sustainable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRAMS -->
+  <section class="programs" id="programs">
+    <div class="programs-head reveal">
+      <div>
+        <div class="sec-label">What We Offer</div>
+        <h2 class="sec-title">Our <em>Programs</em></h2>
+      </div>
+      <div class="programs-meta">
+        <p>Eight distinct disciplines. All designed to challenge, transform, and keep you coming back.</p>
+      </div>
+    </div>
+    <div class="program-list">
+      <div class="program-row reveal">
+        <span class="p-num">01</span>
+        <span class="p-name">Strength & Power</span>
+        <div class="p-tags"><span class="p-tag">Weights</span><span class="p-tag">1-on-1</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d1">
+        <span class="p-num">02</span>
+        <span class="p-name">HIIT & Metabolic</span>
+        <div class="p-tags"><span class="p-tag">Cardio</span><span class="p-tag">Group</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d2">
+        <span class="p-num">03</span>
+        <span class="p-name">Yoga & Flow</span>
+        <div class="p-tags"><span class="p-tag">Mind-body</span><span class="p-tag">All levels</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d3">
+        <span class="p-num">04</span>
+        <span class="p-name">Boxing & MMA</span>
+        <div class="p-tags"><span class="p-tag">Combat</span><span class="p-tag">Group</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal">
+        <span class="p-num">05</span>
+        <span class="p-name">Pilates & Core</span>
+        <div class="p-tags"><span class="p-tag">Core</span><span class="p-tag">Studio</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d1">
+        <span class="p-num">06</span>
+        <span class="p-name">Athletic Performance</span>
+        <div class="p-tags"><span class="p-tag">Elite</span><span class="p-tag">Custom</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d2">
+        <span class="p-num">07</span>
+        <span class="p-name">Nutrition Coaching</span>
+        <div class="p-tags"><span class="p-tag">Online</span><span class="p-tag">Personal</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+      <div class="program-row reveal reveal-d3">
+        <span class="p-num">08</span>
+        <span class="p-name">Recovery & Mobility</span>
+        <div class="p-tags"><span class="p-tag">Rehab</span><span class="p-tag">All levels</span></div>
+        <span class="p-arrow">→</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAINERS -->
+  <section class="trainers" id="trainers">
+    <div class="trainers-head reveal">
+      <div>
+        <div class="sec-label">The Team</div>
+        <h2 class="sec-title" style="color:var(--cream)">Master <em style="color:var(--terra)">Coaches</em></h2>
+      </div>
+      <a href="#" class="btn-ghost">View All Coaches →</a>
+    </div>
+    <div class="trainers-grid">
+      <div class="t-card reveal">
+        <div class="t-photo">
+          <div class="t-photo-icon">👤</div>
+          <div class="t-photo-stripe"></div>
+          <div class="t-photo-overlay"></div>
+          <div class="t-photo-tag">Strength</div>
+        </div>
+        <div class="t-info">
+          <div class="t-name">Marcus Reid</div>
+          <div class="t-role">Head Strength Coach · 12 yrs exp.</div>
+          <div class="t-stat">
+            <div class="t-stat-item">
+              <div class="t-stat-val">340<sup style="font-size:12px;color:var(--terra)">+</sup></div>
+              <div class="t-stat-key">Clients Coached</div>
+            </div>
+            <div class="t-stat-item">
+              <div class="t-stat-val">NSCA<sup style="font-size:12px;color:var(--terra)">®</sup></div>
+              <div class="t-stat-key">Certified</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card reveal reveal-d1">
+        <div class="t-photo">
+          <div class="t-photo-icon">👤</div>
+          <div class="t-photo-stripe"></div>
+          <div class="t-photo-overlay"></div>
+          <div class="t-photo-tag">HIIT</div>
+        </div>
+        <div class="t-info">
+          <div class="t-name">Sofia Chen</div>
+          <div class="t-role">HIIT Specialist · 8 yrs exp.</div>
+          <div class="t-stat">
+            <div class="t-stat-item">
+              <div class="t-stat-val">210<sup style="font-size:12px;color:var(--terra)">+</sup></div>
+              <div class="t-stat-key">Clients Coached</div>
+            </div>
+            <div class="t-stat-item">
+              <div class="t-stat-val">ACE<sup style="font-size:12px;color:var(--terra)">®</sup></div>
+              <div class="t-stat-key">Certified</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="t-card reveal reveal-d2">
+        <div class="t-photo">
+          <div class="t-photo-icon">👤</div>
+          <div class="t-photo-stripe"></div>
+          <div class="t-photo-overlay"></div>
+          <div class="t-photo-tag">Combat</div>
+        </div>
+        <div class="t-info">
+          <div class="t-name">Jaylen Brooks</div>
+          <div class="t-role">Combat Coach · 10 yrs exp.</div>
+          <div class="t-stat">
+            <div class="t-stat-item">
+              <div class="t-stat-val">180<sup style="font-size:12px;color:var(--terra)">+</sup></div>
+              <div class="t-stat-key">Clients Coached</div>
+            </div>
+            <div class="t-stat-item">
+              <div class="t-stat-val">USA<sup style="font-size:12px;color:var(--terra)">®</sup></div>
+              <div class="t-stat-key">Boxing Cert.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE SPLIT -->
+  <div class="experience">
+    <div class="exp-left">
+      <div class="reveal">
+        <h2 class="exp-title">The <em>FORMA</em><br>Difference</h2>
+        <p class="exp-desc">We didn't build a gym. We built a system — one where every detail, from equipment to environment, is engineered to maximise your potential.</p>
+        <div class="exp-pills">
+          <span class="exp-pill">5am – Midnight Daily</span>
+          <span class="exp-pill">State-of-art Equipment</span>
+          <span class="exp-pill">Cold Plunge & Sauna</span>
+          <span class="exp-pill">Member App</span>
+        </div>
+      </div>
+    </div>
+    <div class="exp-right">
+      <div class="exp-item reveal">
+        <div class="exp-icon">⚡</div>
+        <div>
+          <div class="exp-item-title">Science-Based Programming</div>
+          <p class="exp-item-text">Every programme is built on peer-reviewed research and periodisation principles used by professional athletes.</p>
+        </div>
+      </div>
+      <div class="exp-item reveal reveal-d1">
+        <div class="exp-icon">🧠</div>
+        <div>
+          <div class="exp-item-title">Biometric Progress Tracking</div>
+          <p class="exp-item-text">Monthly body composition scans, VO2 max testing, and real-time heart-rate data, all synced to your personal dashboard.</p>
+        </div>
+      </div>
+      <div class="exp-item reveal reveal-d2">
+        <div class="exp-icon">🤝</div>
+        <div>
+          <div class="exp-item-title">Accountability Coaching</div>
+          <p class="exp-item-text">Weekly check-ins, goal reviews, and a dedicated coach in your corner ensuring you never plateau or lose direction.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="pricing-head reveal">
+      <div class="sec-label">Membership Plans</div>
+      <h2 class="sec-title">Simple, <em>Honest</em> Pricing</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:16px;max-width:480px;margin-inline:auto;line-height:1.8;">No lock-in contracts. No surprise fees. Cancel anytime with 30 days notice.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="p-card reveal">
+        <div class="p-plan-name">Foundation</div>
+        <div class="p-price-wrap">
+          <div class="p-price"><sup>$</sup>49</div>
+          <div class="p-period">per month, billed monthly</div>
+        </div>
+        <div class="p-divider"></div>
+        <ul class="p-features">
+          <li>Unlimited gym floor access</li>
+          <li>4 group classes per week</li>
+          <li>Locker room & showers</li>
+          <li>Member progress app</li>
+          <li>Community events</li>
+        </ul>
+        <button class="p-btn">Get Started</button>
+      </div>
+      <div class="p-card featured reveal reveal-d1">
+        <div class="p-badge">Most Popular</div>
+        <div class="p-plan-name">Studio</div>
+        <div class="p-price-wrap">
+          <div class="p-price" style="color:var(--cream)"><sup>$</sup>89</div>
+          <div class="p-period">per month, billed monthly</div>
+        </div>
+        <div class="p-divider"></div>
+        <ul class="p-features">
+          <li>Everything in Foundation</li>
+          <li>Unlimited group classes</li>
+          <li>2 Personal Training sessions</li>
+          <li>Nutrition consultation</li>
+          <li>Cold plunge & sauna access</li>
+          <li>1 guest pass per month</li>
+        </ul>
+        <button class="p-btn">Get Started</button>
+      </div>
+      <div class="p-card reveal reveal-d2">
+        <div class="p-plan-name">Elite</div>
+        <div class="p-price-wrap">
+          <div class="p-price"><sup>$</sup>149</div>
+          <div class="p-period">per month, billed monthly</div>
+        </div>
+        <div class="p-divider"></div>
+        <ul class="p-features">
+          <li>Everything in Studio</li>
+          <li>8 Personal Training sessions</li>
+          <li>Custom nutrition plan</li>
+          <li>Monthly body comp scan</li>
+          <li>Dedicated locker</li>
+          <li>Priority class booking</li>
+        </ul>
+        <button class="p-btn">Get Started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials" id="testimonials">
+    <div class="reveal">
+      <div class="sec-label">Member Stories</div>
+      <h2 class="sec-title">Real <em>Results,</em><br>Real People</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-mark">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">FORMA didn't just change my body — it changed how I relate to movement entirely. I came in sceptical and left after the first week knowing this was different. The coaches here are the real deal.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">JM</div>
+          <div>
+            <div class="testi-name">James Morrison</div>
+            <div class="testi-detail">Studio Member · 14 months</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-d1">
+        <div class="testi-mark">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">The HIIT sessions are the best I've experienced anywhere in the world. And I've trained in a lot of places.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">KL</div>
+          <div>
+            <div class="testi-name">Kira Langley</div>
+            <div class="testi-detail">Elite Member · 8 months</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-d2">
+        <div class="testi-mark">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">I've tried six different gyms over the years. The nutrition coaching and biometric tracking here made FORMA the first place I actually stuck with long-term.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">RT</div>
+          <div>
+            <div class="testi-name">Rafael Torres</div>
+            <div class="testi-detail">Foundation Member · 2 years</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta" id="cta">
+    <div class="cta-left reveal">
+      <div class="cta-eyebrow">Free 7-Day Trial — No Card Required</div>
+      <h2 class="cta-title">Begin<br>Your <em>Story</em><br>Here.</h2>
+      <p class="cta-sub">Seven days. No commitment. Just you, our coaches, and a studio designed to bring the best version of you to the surface.</p>
+    </div>
+    <div class="cta-form reveal reveal-d2">
+      <input type="text" placeholder="Full Name"/>
+      <input type="email" placeholder="Email Address"/>
+      <input type="tel" placeholder="Phone (optional)"/>
+      <select>
+        <option value="" disabled selected>Interested in...</option>
+        <option>Strength & Power</option>
+        <option>HIIT & Metabolic</option>
+        <option>Yoga & Flow</option>
+        <option>Boxing & MMA</option>
+        <option>Not sure yet</option>
+      </select>
+      <button class="cta-submit">Claim Your Free Week →</button>
+      <p class="cta-note">No credit card. No lock-in. Cancel anytime.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">FOR<em>MA</em></div>
+        <p class="footer-brand-text">A boutique movement studio rooted in science, community, and the belief that fitness is a lifelong practice — not a quick fix.</p>
+      </div>
+      <div>
+        <div class="footer-col-head">Programs</div>
+        <ul class="footer-links">
+          <li><a href="#">Strength & Power</a></li>
+          <li><a href="#">HIIT & Metabolic</a></li>
+          <li><a href="#">Yoga & Flow</a></li>
+          <li><a href="#">Boxing & MMA</a></li>
+          <li><a href="#">Recovery</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-head">Studio</div>
+        <ul class="footer-links">
+          <li><a href="#">About FORMA</a></li>
+          <li><a href="#">Our Coaches</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-head">Contact</div>
+        <ul class="footer-links">
+          <li><a href="#">48 Movement St, NY</a></li>
+          <li><a href="#">hello@forma.studio</a></li>
+          <li><a href="#">+1 (555) 000-1234</a></li>
+          <li><a href="#">Open 5am – Midnight</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 FORMA Studio. All rights reserved.</div>
+      <div class="footer-socials">
+        <a class="f-social" href="#">ig</a>
+        <a class="f-social" href="#">tw</a>
+        <a class="f-social" href="#">fb</a>
+        <a class="f-social" href="#">yt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll pin
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('pinned', window.scrollY > 50);
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
